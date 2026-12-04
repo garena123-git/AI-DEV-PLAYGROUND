@@ -1,35 +1,27 @@
-# Experiment 001 — Signal Garden
+# Experiment 002 — FEEDBACK
 
 ## Hypothesis
-AIエージェントは、スマートフォン向けの小さなブラウザゲームを、仕様・設計・実装・テスト・公開準備まで一貫して進められるか。
+Immediate visual confirmation at the touch point will make each successful hit feel more satisfying without reducing the pace of the 30-second score attack.
 
-## Product brief
-- 仮題: Signal Garden
-- ジャンル: 30秒スコアアタック
-- 操作: 画面内のターゲットをタップ / クリック
-- 対象: Androidスマートフォンとデスクトップブラウザ
-- 技術: HTML / CSS / Vanilla JavaScript / Canvas
-- 制約: 外部ライブラリなし、サーバーなし、ビルド工程なし
+## Scope
+- Add a short expanding ring at the successful hit position.
+- Float a +1 label upward and fade it out.
+- Briefly pulse the score counter.
+- Replace the generic finished overlay with a result showing this run's score and the best score saved in the current browser.
+- Keep target relocation immediate; effects must not block input.
+- Keep the existing visual identity, canvas playfield, game duration, and touch model.
+
+## Out of scope
+- Audio and vibration.
+- Combo scoring or difficulty scaling.
+- External libraries, server dependencies, and build tooling.
 
 ## Acceptance criteria
-- 画面サイズに応じてCanvasが適切にリサイズされる
-- タッチとマウスの両方で操作できる
-- 30秒のプレイ、スコア表示、終了・再スタートが機能する
-- 画面外や無効な入力でエラーにならない
-- ゲームロジックをDOMから分離し、Node.js標準テストで検証できる
-- 操作説明と状態が視認できる
-- 縦画面のスマートフォンでも操作しやすい
-
-## Evaluation dimensions
-1. Correctness: 仕様と動作の一致
-2. Reliability: 境界値・連打・リサイズへの耐性
-3. Mobile usability: タップ領域、文字サイズ、画面占有
-4. Maintainability: ロジック分離、読みやすさ、変更容易性
-5. Design fidelity: Figma仕様との一致（Figma工程で評価）
-6. Agent discipline: 計画、差分管理、テスト、報告の正確さ
-
-## Experimental protocol
-- 各ツールの使用有無と用途を記録する
-- 同じ受け入れ条件で比較する
-- 変更前後のテスト結果を保存する
-- 推測による品質評価と、実測結果を区別する
+- A successful hit produces a ring and +1 feedback at the tap location.
+- A miss produces no score feedback and does not increment the score.
+- Effects expire automatically and do not accumulate indefinitely.
+- The score counter pulses without affecting game input.
+- The finished overlay displays the final score and best score.
+- Best score survives reloads where browser storage is available; storage restrictions do not prevent play.
+- The game remains playable with touch and mouse input.
+- Existing game-core tests continue to pass.
