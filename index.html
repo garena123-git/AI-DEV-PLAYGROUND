@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="30秒のタップスコアアタック、Signal Garden。">
+  <title>Signal Garden — AI Dev Playground</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <p class="eyebrow">AI-DEV-PLAYGROUND / EXPERIMENT 001</p>
+      <h1>Signal <span>Garden</span></h1>
+      <p class="intro">30秒間、光るシグナルをタップしよう。</p>
+    </header>
+
+    <section class="hud" aria-label="ゲーム状況">
+      <div><span class="hud-label">SCORE</span><strong id="score">0</strong></div>
+      <div><span class="hud-label">TIME</span><strong><span id="timer">30</span><small>s</small></strong></div>
+      <div><span class="hud-label">STATUS</span><strong id="status" class="status">準備完了</strong></div>
+    </section>
+
+    <section class="play-area" aria-label="ゲームエリア">
+      <canvas id="game" aria-label="光るターゲットをタップするゲーム"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <span class="orb" aria-hidden="true"></span>
+          <h2>Ready?</h2>
+          <p>シグナルを見つけて、タップ。</p>
+          <button id="start" type="button">ゲーム開始</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>ONE MINUTE. ONE SIGNAL.</span>
+      <span>TOUCH / CLICK</span>
+    </footer>
+  </main>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
