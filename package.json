@@ -1,0 +1,13 @@
+{
+  "name": "ai-dev-playground",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A reproducible benchmark environment for AI-assisted game development.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
