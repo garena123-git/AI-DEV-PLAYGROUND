@@ -19,6 +19,12 @@ h1 span { color: #63e6c8; }
 .hud strong { font-size: 23px; font-variant-numeric: tabular-nums; }
 .hud small { font-size: 12px; color: #8aa9a2; margin-left: 3px; }
 .hud .status { font-size: 13px; white-space: nowrap; }
+#score.score-pop { animation: score-pop 180ms ease-out; }
+@keyframes score-pop {
+  0% { transform: scale(1); color: #effaf7; }
+  45% { transform: scale(1.28); color: #63e6c8; text-shadow: 0 0 18px #63e6c8; }
+  100% { transform: scale(1); color: #effaf7; }
+}
 .play-area { position: relative; height: min(58svh, 480px); min-height: 300px; overflow: hidden; border: 1px solid #29413f; border-radius: 18px; background: #101923; touch-action: manipulation; }
 canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(5, 12, 17, .35); }
@@ -27,6 +33,9 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
 .orb { display: block; width: 14px; height: 14px; margin: 0 auto 12px; border-radius: 50%; background: #63e6c8; box-shadow: 0 0 24px #63e6c8; }
 h2 { margin: 0; font-size: 26px; }
 .overlay-card p { color: #a8bfba; font-size: 13px; }
+#result { display: flex; align-items: baseline; justify-content: center; gap: 16px; margin: 12px 0 4px; color: #8fb8ae; font-size: 11px; letter-spacing: .12em; }
+#result[hidden] { display: none; }
+#result strong { color: #63e6c8; font-size: 34px; letter-spacing: 0; }
 button { min-height: 48px; width: 100%; margin-top: 12px; border: 0; border-radius: 10px; color: #06201a; background: #63e6c8; font: inherit; font-weight: 750; cursor: pointer; }
 button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 button:active { transform: scale(.985); }
