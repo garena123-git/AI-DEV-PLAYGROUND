@@ -22,7 +22,13 @@ AI開発ツール・エージェントの能力を、同じ小さなブラウザ
 - `.github/workflows/` — 自動テスト
 
 ## ローカル実行
-`index.html` をブラウザで開くか、GitHub Pagesで公開してください。自動テストは Node.js 22 以降で `npm test` を実行します。
+ES Modulesを使用しているため、`file://` で直接開くのではなくHTTP経由で実行してください。PCではリポジトリのルートで `python -m http.server 8000` を実行し、ブラウザで `http://localhost:8000` を開きます。スマートフォンではGitHub Pagesでの公開が便利です。Pagesを有効にする手順は下記を参照してください。自動テストは Node.js 22 以降で `npm test` を実行します。
+
+## GitHub Pages
+1. GitHubのリポジトリ設定を開く
+2. **Pages** を選択
+3. Build and deployment の Source を **GitHub Actions** にする
+4. `main` への push 後、Actions の `Deploy to GitHub Pages` が成功すると公開されます
 
 ## 安全ルール
 - APIキー、アクセストークン、個人情報をコミットしない
