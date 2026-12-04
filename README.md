@@ -28,7 +28,7 @@ ES Modulesを使用しているため、`file://` で直接開くのではなく
 1. GitHubのリポジトリ設定を開く
 2. **Pages** を選択
 3. Build and deployment の Source を **GitHub Actions** にする
-4. `main` への push 後、Actions の `Deploy to GitHub Pages` が成功すると公開されます
+4. Actions から `Deploy to GitHub Pages` を選び、`Run workflow` を実行します。成功すると公開されます
 
 ## 安全ルール
 - APIキー、アクセストークン、個人情報をコミットしない
