@@ -13,11 +13,33 @@ const timerEl = document.querySelector("#timer");
 const statusEl = document.querySelector("#status");
 const startButton = document.querySelector("#start");
 const overlay = document.querySelector("#overlay");
+const overlayTitle = document.querySelector("#overlay-title");
+const overlayMessage = document.querySelector("#overlay-message");
+const resultEl = document.querySelector("#result");
+const bestEl = document.querySelector("#best-score");
 
 let state = createGameState();
 let lastFrame = 0;
 let elapsed = 0;
 let animationId = 0;
+let effects = [];
+let bestScore = readBestScore();
+
+function readBestScore() {
+  try {
+    return Number(localStorage.getItem("signal-garden-best") || 0);
+  } catch {
+    return 0;
+  }
+}
+
+function saveBestScore(score) {
+  try {
+    localStorage.setItem("signal-garden-best", String(score));
+  } catch {
+    // Private browsing or storage restrictions should not interrupt play.
+  }
+}
 
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
@@ -38,8 +60,44 @@ function placeTarget() {
   state.target = spawnTarget(width, height, 25);
 }
 
+function addHitEffects(point) {
+  effects.push({
+    x: point.x,
+    y: point.y,
+    createdAt: performance.now(),
+    duration: 260,
+    label: "+1"
+  });
+}
+
+function drawEffects(now) {
+  effects = effects.filter(effect => now - effect.createdAt < effect.duration);
+
+  for (const effect of effects) {
+    const progress = Math.min(1, (now - effect.createdAt) / effect.duration);
+    const eased = 1 - (1 - progress) ** 3;
+    const alpha = 1 - progress;
+    const radius = 12 + eased * 30;
+
+    ctx.beginPath();
+    ctx.arc(effect.x, effect.y, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(99, 230, 200, ${alpha})`;
+    ctx.lineWidth = 3 - progress * 1.5;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#baffed";
+    ctx.font = "700 16px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(effect.label, effect.x, effect.y - 20 - progress * 28);
+    ctx.restore();
+  }
+}
+
 function draw() {
   const { width, height } = dimensions();
+  const now = performance.now();
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = "#101923";
   ctx.fillRect(0, 0, width, height);
@@ -71,6 +129,8 @@ function draw() {
     ctx.fillStyle = "#10231f";
     ctx.fill();
   }
+
+  drawEffects(now);
 }
 
 function updateHud() {
@@ -81,6 +141,26 @@ function updateHud() {
     state.status === "playing" ? "ターゲットをタップ" : "終了！";
   overlay.hidden = state.status === "playing";
   startButton.textContent = state.status === "finished" ? "もう一度プレイ" : "ゲーム開始";
+
+  if (state.status === "ready") {
+    overlayTitle.textContent = "Ready?";
+    overlayMessage.textContent = "シグナルを見つけて、タップ。";
+    resultEl.hidden = true;
+  } else if (state.status === "finished") {
+    overlayTitle.textContent = "Signal secured.";
+    overlayMessage.textContent = "今回のスコア";
+    resultEl.hidden = false;
+    resultEl.innerHTML = `<strong>${state.score}</strong><span>BEST ${bestScore}</span>`;
+  }
+}
+
+function finishGame() {
+  if (state.score > bestScore) {
+    bestScore = state.score;
+    saveBestScore(bestScore);
+  }
+  updateHud();
+  draw();
 }
 
 function frame(now) {
@@ -96,8 +176,7 @@ function frame(now) {
   }
 
   if (state.status === "finished") {
-    updateHud();
-    draw();
+    finishGame();
     return;
   }
 
@@ -106,9 +185,16 @@ function frame(now) {
   animationId = requestAnimationFrame(frame);
 }
 
+function animateScore() {
+  scoreEl.classList.remove("score-pop");
+  void scoreEl.offsetWidth;
+  scoreEl.classList.add("score-pop");
+}
+
 function startGame() {
   cancelAnimationFrame(animationId);
   state = { ...createGameState(GAME_DURATION_SECONDS), status: "playing" };
+  effects = [];
   lastFrame = 0;
   elapsed = 0;
   placeTarget();
@@ -123,7 +209,10 @@ function onPointerDown(event) {
   const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
   const next = registerHit(state, point);
   if (!next.hit) return;
+
   state = next;
+  addHitEffects(point);
+  animateScore();
   placeTarget();
   updateHud();
   draw();
