@@ -39,7 +39,8 @@ function drawEyeParts() {
     }
   } else if (visible.get(6)) {
     // Provisional closed lid: mirror the extracted upper lash around its lower-eye anchor.
-    ctx.save(); ctx.translate(0, eyeAnchorY * 1.2); ctx.scale(1, -0.20); ctx.drawImage(lash, 0, 0, 768, 768); ctx.restore();
+    const lidAnchorY = 415;
+    ctx.save(); ctx.translate(0, lidAnchorY * 1.2); ctx.scale(1, -0.20); ctx.drawImage(lash, 0, 0, 768, 768); ctx.restore();
   }
 }
 
