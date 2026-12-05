@@ -23,8 +23,8 @@
 - Goal: Validate a minimum Canvas workflow for blink animation using See-through layer exports.
 - Tools used: GitHub connector, native Canvas/DOM APIs, browser-native ZIP decompression, Node.js built-in test runner.
 - Changes: Added an isolated `/blink-lab/` page. It loads See-through ZIP files locally, composites the initial face/eye/hair layers, exposes layer visibility toggles, OPEN/HALF/CLOSED controls, a manual openness slider, automatic blink timing, speed control, and PNG export. Added four unit tests for blink interpolation and layer naming.
-- Tests run: Four Blink Lab unit tests passed locally. Full repository CI is pending after commit.
-- Results: Initial layer composition from the supplied 24-layer ZIP reconstructs the face and hair at the original 768×768 coordinates. HALF uses vertical compression of sclera/iris; CLOSED uses a mirrored, compressed upper-lash layer as a provisional lid line.
+- Tests run: Four Blink Lab unit tests passed locally; GitHub Actions Quality checks #21 passed on the committed prototype.
+- Results: Initial layer composition from the supplied 24-layer ZIP reconstructs the face and hair at the original 768×768 coordinates. HALF uses vertical compression of sclera/iris; CLOSED uses a mirrored, compressed upper-lash layer as a provisional lid line. GitHub Pages deployment #13 completed successfully.
 - Limitations: The first version uses one global eye-opening parameter and fixed anchor/transform values. Per-eye calibration, automated eye-boundary detection, background repair, generated closed-eye assets, and sprite-sheet export are deferred. The browser must support `DecompressionStream('deflate-raw')`.
 - Next experiment: Verify the ZIP import and animation on Android Chrome; tune the eye anchor and closed-lid curve against the source illustration.
 
