@@ -37,3 +37,7 @@ ES Modulesを使用しているため、`file://` で直接開くのではなく
 - 実行していないテストを「成功」と報告しない
 
 詳細は [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md) を参照してください。
+
+## Experiment 003 — Blink Lab
+
+A separate Canvas-based prototype is available at [`/blink-lab/`](./blink-lab/). It loads a See-through ZIP locally, composites selected layers, and tests manual/automatic blink states. See [blink-lab/README.md](./blink-lab/README.md) for usage and known limitations.
