@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Rap Vocal Lab — Throat Prototype 001</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #090b12; color: #eef3ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0%, #15243a, #090b12 55%); }
+    main { width: min(760px, 100%); margin: auto; padding: 28px 18px 48px; }
+    .eyebrow { color: #63d5ff; letter-spacing: .16em; font-size: .72rem; font-weight: 700; }
+    h1 { margin: 8px 0; font-size: clamp(2rem, 8vw, 3.5rem); line-height: 1; }
+    .sub { color: #aab6ca; line-height: 1.65; }
+    .panel { margin-top: 24px; padding: 20px; border: 1px solid #26364d; border-radius: 18px; background: #101827dd; }
+    .vowels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin: 16px 0; }
+    button { border: 1px solid #34506d; border-radius: 13px; background: #17283c; color: #eef8ff; padding: 15px 4px; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    button:active { transform: scale(.97); background: #214564; }
+    .vowels button { font-size: 1.65rem; min-height: 72px; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: grid; gap: 8px; color: #b7c4d8; font-size: .9rem; }
+    input { width: 100%; accent-color: #63d5ff; }
+    output { color: #63d5ff; font-variant-numeric: tabular-nums; }
+    .sequence { width: 100%; margin-top: 18px; background: #15384a; border-color: #28718d; }
+    .status { min-height: 1.5em; margin-top: 14px; color: #9eacc1; font-size: .88rem; }
+    .note { color: #8290a6; font-size: .8rem; line-height: 1.6; margin-top: 18px; }
+    @media (max-width: 420px) { .controls { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">EXPERIMENT 004 / VOCAL SYNTHESIS</div>
+    <h1>RAP VOCAL LAB</h1>
+    <p class="sub">AIが自分の「喉」を作る。まずは声帯音源と声道共鳴を模した、最初の発声実験。</p>
+
+    <section class="panel">
+      <strong>01 — 母音テスト</strong>
+      <p class="sub">ボタンを押して「あ・い・う・え・お」の合成音を聴き比べます。</p>
+      <div class="vowels" id="vowels">
+        <button data-vowel="a">あ</button><button data-vowel="i">い</button>
+        <button data-vowel="u">う</button><button data-vowel="e">え</button>
+        <button data-vowel="o">お</button>
+      </div>
+      <div class="controls">
+        <label>声の高さ <output id="pitchValue">125 Hz</output>
+          <input id="pitch" type="range" min="80" max="220" value="125">
+        </label>
+        <label>発声時間 <output id="durationValue">0.65 秒</output>
+          <input id="duration" type="range" min="20" max="150" value="65">
+        </label>
+      </div>
+      <button class="sequence" id="sequence">母音列「あ・い・う・え・お」を再生</button>
+      <div class="status" id="status" role="status">音声を開始するには母音ボタンを押してください。</div>
+    </section>
+
+    <p class="note">Prototype 001. Web Audio APIによる簡易ソース・フィルタ合成です。自然な発話ではなく、母音の音響的な違いを確認するための試作です。端末の音量を小さめにして試してください。</p>
+  </main>
+  <script type="module">
+    import { VocalEngine } from "./src/vocal-engine.js";
+    const engine = new VocalEngine();
+    const pitch = document.querySelector("#pitch");
+    const duration = document.querySelector("#duration");
+    const pitchValue = document.querySelector("#pitchValue");
+    const durationValue = document.querySelector("#durationValue");
+    const status = document.querySelector("#status");
+    const update = () => {
+      pitchValue.value = pitch.value + " Hz";
+      durationValue.value = (Number(duration.value) / 100).toFixed(2) + " 秒";
+    };
+    pitch.addEventListener("input", update);
+    duration.addEventListener("input", update);
+    update();
+
+    document.querySelector("#vowels").addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-vowel]");
+      if (!button) return;
+      try {
+        await engine.speakVowel(button.dataset.vowel, {
+          pitch: Number(pitch.value),
+          duration: Number(duration.value) / 100
+        });
+        status.textContent = button.textContent + " を発声しました。";
+      } catch (error) {
+        status.textContent = "音声エラー: " + error.message;
+      }
+    });
+
+    document.querySelector("#sequence").addEventListener("click", async () => {
+      try {
+        const beat = Number(duration.value) / 100;
+        await engine.speakSequence(
+          ["a", "i", "u", "e", "o"].map((vowel) => ({ vowel, beats: beat * 2, pitch: Number(pitch.value) })),
+          { bpm: 120, pitch: Number(pitch.value) }
+        );
+        status.textContent = "母音列を再生しています。";
+      } catch (error) {
+        status.textContent = "音声エラー: " + error.message;
+      }
+    });
+  </script>
+</body>
+</html>
