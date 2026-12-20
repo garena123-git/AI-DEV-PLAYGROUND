@@ -76,6 +76,6 @@ For an existing destination, explicitly confirm that replacement is intended. An
 
 ## Current automated checks
 
-`npm test` validates the WebP inspector's format parsing and Git blob SHA calculation. `npm run validate:images` scans every `.webp` file under `assets/` and checks its container structure and dimensions. The Quality workflow runs both checks on pushes and pull requests.
+`npm test` validates the WebP inspector's format parsing and Git blob SHA calculation. `npm run validate:images` scans production `.webp` files under `assets/` and checks their container structure and dimensions. The dedicated `assets/chatgpt-upload-tests/` directory is deliberately excluded because it preserves historical malformed/truncated fixtures for upload regression tests; those fixtures are not silently rewritten or treated as production assets. The Quality workflow runs both checks on pushes and pull requests.
 
 The connector-based transfer itself remains an agent operation: repository-side CI can validate committed assets, but it cannot access a generated image that has not yet been transferred into the repository.
