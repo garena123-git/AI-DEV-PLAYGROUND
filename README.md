@@ -41,3 +41,18 @@ ES Modulesを使用しているため、`file://` で直接開くのではなく
 ## Experiment 003 — Blink Lab
 
 A separate Canvas-based prototype is available at [`/blink-lab/`](./blink-lab/). It loads a See-through ZIP locally, composites selected layers, and tests manual/automatic blink states. See [blink-lab/README.md](./blink-lab/README.md) for usage and known limitations.
+
+
+## Image upload workflow
+
+The reusable ChatGPT-to-GitHub WebP transfer procedure is documented in [docs/IMAGE_UPLOAD_WORKFLOW.md](docs/IMAGE_UPLOAD_WORKFLOW.md). It covers temporary Base64 chunk staging, Git blob SHA verification, safe branch updates, and post-commit checks.
+
+For local inspection and CI validation:
+
+```sh
+node scripts/inspect-webp.mjs path/to/image.webp
+npm test
+npm run validate:images
+```
+
+The historical `assets/chatgpt-upload-tests/` fixtures are excluded from production asset validation; they remain intact for transfer regression testing.

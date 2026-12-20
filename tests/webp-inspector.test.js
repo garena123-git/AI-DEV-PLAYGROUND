@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { validateWebpAssets } from '../scripts/validate-webp-assets.mjs';
 import { inspectWebp } from '../scripts/inspect-webp.mjs';
 
 function makeChunk(type, data) {
@@ -97,4 +101,17 @@ test('rejects a chunk that extends beyond the RIFF boundary', () => {
   const file = makeWebp([makeChunk('VP8X', Buffer.alloc(10))]);
   file.writeUInt32LE(1000, 16);
   assert.throws(() => inspectWebp(file), /Truncated VP8X chunk/);
+});
+
+
+test('skips the dedicated upload-test fixture directory during asset validation', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webp-assets-'));
+  try {
+    const fixtures = path.join(root, 'chatgpt-upload-tests', 'ten-batch');
+    await mkdir(fixtures, { recursive: true });
+    await writeFile(path.join(fixtures, 'intentionally-malformed.webp'), Buffer.from('not a valid webp'));
+    assert.deepEqual(await validateWebpAssets(root), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
