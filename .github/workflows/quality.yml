@@ -21,3 +21,5 @@ jobs:
           node-version: 22
       - name: Run tests
         run: npm test
+      - name: Validate committed WebP assets
+        run: npm run validate:images
