@@ -47,4 +47,15 @@ Use this template for future entries:
 - Tests run: Ten WebP upload/validator tests plus the existing suite; GitHub Actions Quality checks passed on the final implementation.
 - Results: The repository now documents temporary Base64 chunk transfer, per-chunk recovery, Git blob SHA matching, safe branch-head updates, and post-commit verification.
 - Limitations: The connector transfer remains an agent-operated step; CI validates only files after they reach GitHub and does not itself acquire generated images.
-- Next experiment: Upload a fresh 1–2 MB WebP through the documented procedure and verify its Blob SHA and Android Chrome rendering.
+- Next experiment: Test a multi-image batch and measure whether images can be committed together without exceeding connector payload limits.
+
+
+#### 2026-12-20 — 1.67 MB WebP transfer verification
+- Goal: Validate the full connector-to-GitHub path with a real, high-resolution WebP rather than only small fixtures.
+- Source: 1024×1536 WebP, 1,672,014 bytes, lossless encoding.
+- Staging: 186 ordered Base64 chunks at 12,000 characters (final chunk 9,352 characters), grouped into 19 temporary Files transfer bundles for handoff.
+- Integrity: All staged chunk lengths and SHA-256 values matched the manifest; the reconstructed Base64 decoded to byte-identical source data. Expected Git blob SHA and GitHub create-blob response both equaled `37b1f981fb1aece03722e3fa92035dd7d684eafe`.
+- Registration: Committed to `assets/chatgpt-upload-tests/real-1-2mb/2026-12-20-spring-garden-lossless.webp`; GitHub's recursive tree reported 1,672,014 bytes and the exact expected blob SHA.
+- Verification: Quality checks passed and GitHub Pages deployment succeeded for commit `639e05daa72fcdccbcb9fe4b6e14cd060001c3a4`. Temporary Library transfer bundles were deleted after verification.
+- Result: The 1–2 MB image path is verified end-to-end. The transfer remains an agent-operated procedure, but the staging, chunk integrity, Git blob identity, commit, and CI checks are now repeatable.
+- Next experiment: Test a multi-image batch and measure whether images can be committed together without exceeding connector payload limits.
