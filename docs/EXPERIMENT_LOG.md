@@ -59,3 +59,13 @@ Use this template for future entries:
 - Verification: Quality checks passed and GitHub Pages deployment succeeded for commit `639e05daa72fcdccbcb9fe4b6e14cd060001c3a4`. Temporary Library transfer bundles were deleted after verification.
 - Result: The 1–2 MB image path is verified end-to-end. The transfer remains an agent-operated procedure, but the staging, chunk integrity, Git blob identity, commit, and CI checks are now repeatable.
 - Next experiment: Test a multi-image batch and measure whether images can be committed together without exceeding connector payload limits.
+
+#### 2026-12-20 — Multi-image large WebP batch commit verification
+- Goal: Verify that multiple large WebP assets can be transferred as separate Base64 Git blob requests and registered together in one atomic Git tree/commit.
+- Sources: The previously byte-verified 1,672,014-byte lossless spring-garden WebP and the 1,049,476-byte 2048-class WebP already present in the regression area. Source image bytes were reused unchanged; no new image conversion or lossy rewrite was performed.
+- Connector normalization: The GitHub file-fetch response wrapped Base64 at 60 characters per line. Only CR/LF line endings were removed. The normalized Base64 lengths matched the source sizes (2,229,352 and 1,399,304 characters).
+- Transfer: Two separate GitHub Git Database blob requests carried 2,229,352 and 1,399,304 Base64 characters (combined 3,628,656 characters; 2,721,490 decoded bytes).
+- Integrity: Both returned Git blob SHAs exactly matched their source blob SHAs (37b1f981fb1aece03722e3fa92035dd7d684eafe and 1f6aaaeb213c16bb616b0d1f6ea97ecf7a700c2b).
+- Registration: Both assets were added under `assets/chatgpt-upload-tests/multi-large-batch/` in a single tree and a single commit on `main`; the existing source paths were left untouched.
+- Limitations: This validates two per-image Base64 request payloads and atomic multi-file registration, not one combined multi-megabyte request body. It reuses known repository image bytes, so it does not measure the phone-to-conversation attachment ingress step.
+- Next: For a new original image, repeat the same per-file blob upload from a freshly generated WebP; keep per-image transfer requests separate and batch only the final tree/commit.

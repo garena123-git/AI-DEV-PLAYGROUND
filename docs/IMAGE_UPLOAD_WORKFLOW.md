@@ -38,7 +38,7 @@ The command writes a `manifest.json` and ordered `part-0001.txt`, `part-0002.txt
 
 For manual staging, read the exact source bytes, Base64-encode them without modifying the text, and split into **12,000-character chunks** as the current conservative transfer baseline. This is an operational chunk size, not a claimed GitHub API limit.
 
-Check every chunk's actual length and SHA-256 against the manifest. Re-send only a missing or mismatched chunk. Concatenate chunks in numeric order and confirm the reconstructed Base64 character count and decoded byte size equal the manifest.
+Check every chunk's actual length and SHA-256 against the manifest. Re-send only a missing or mismatched chunk. Concatenate chunks in numeric order and confirm the reconstructed Base64 character count and decoded byte size equal the manifest. If a connector file-fetch response wraps Base64 with line endings, remove CR/LF only before decoding or sending it to the Git blob API; then validate the normalized Base64 length against the source byte size and require an exact Git blob SHA match. Never remove or alter arbitrary characters to make a payload fit.
 ## 3. Create the Git blob
 
 Create a Git blob with the GitHub Git Database API using:
