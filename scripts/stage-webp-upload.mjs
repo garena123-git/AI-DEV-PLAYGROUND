@@ -14,11 +14,14 @@ function validateDestination(destinationPath) {
   if (typeof destinationPath !== 'string' || destinationPath.trim() === '') {
     throw new Error('Destination path is required.');
   }
-  if (path.isAbsolute(destinationPath) || destinationPath.split(/[\\/]/).includes('..')) {
-    throw new Error('Destination path must be a safe repository-relative path.');
-  }
-  if (path.posix.normalize(destinationPath.replaceAll('\\\\', '/')) !== destinationPath.replaceAll('\\\\', '/')) {
-    throw new Error('Destination path must be normalized.');
+  if (
+    path.isAbsolute(destinationPath) ||
+    destinationPath.includes('\\\\') ||
+    /^[A-Za-z]:/.test(destinationPath) ||
+    destinationPath.split('/').includes('..') ||
+    path.posix.normalize(destinationPath) !== destinationPath
+  ) {
+    throw new Error('Destination path must be a normalized repository-relative POSIX path.');
   }
   if (!destinationPath.toLowerCase().endsWith('.webp')) {
     throw new Error('Destination path must end in .webp.');

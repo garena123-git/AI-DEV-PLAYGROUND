@@ -131,6 +131,7 @@ test('stages ordered Base64 chunks with per-chunk hashes and a source manifest',
 
 test('rejects unsafe or non-WebP destination paths when staging', () => {
   const bytes = makeWebp([makeVp8x(1, 1)]);
-  assert.throws(() => createUploadBundle(bytes, '../outside.webp'), /safe repository-relative/);
+  assert.throws(() => createUploadBundle(bytes, '../outside.webp'), /normalized repository-relative/);
+  assert.throws(() => createUploadBundle(bytes, 'assets\\\\image.webp'), /normalized repository-relative/);
   assert.throws(() => createUploadBundle(bytes, 'assets/image.png'), /end in .webp/);
 });
