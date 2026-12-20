@@ -5,6 +5,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { validateWebpAssets } from '../scripts/validate-webp-assets.mjs';
+import { createUploadBundle } from '../scripts/stage-webp-upload.mjs';
 import { inspectWebp } from '../scripts/inspect-webp.mjs';
 
 function makeChunk(type, data) {
@@ -114,4 +115,22 @@ test('skips the dedicated upload-test fixture directory during asset validation'
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+
+test('stages ordered Base64 chunks with per-chunk hashes and a source manifest', () => {
+  const bytes = makeWebp([makeVp8x(320, 240)]);
+  const bundle = createUploadBundle(bytes, 'assets/stills/example.webp', 16);
+  assert.ok(bundle.chunks.length > 1);
+  assert.equal(bundle.chunks[0].name, 'part-0001.txt');
+  assert.equal(bundle.chunks.at(-1).name, `part-${String(bundle.chunks.length).padStart(4, '0')}.txt`);
+  assert.equal(Buffer.from(bundle.chunks.map((chunk) => chunk.content).join(''), 'base64').compare(bytes), 0);
+  assert.equal(bundle.manifest.gitBlobSha, inspectWebp(bytes).gitBlobSha);
+  assert.ok(bundle.chunks.every((chunk) => chunk.length === chunk.content.length && /^[a-f0-9]{64}$/.test(chunk.sha256)));
+});
+
+test('rejects unsafe or non-WebP destination paths when staging', () => {
+  const bytes = makeWebp([makeVp8x(1, 1)]);
+  assert.throws(() => createUploadBundle(bytes, '../outside.webp'), /safe repository-relative/);
+  assert.throws(() => createUploadBundle(bytes, 'assets/image.png'), /end in .webp/);
 });

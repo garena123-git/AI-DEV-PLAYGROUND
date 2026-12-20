@@ -28,13 +28,17 @@ The inspector validates the RIFF/WebP container, chunk boundaries, and dimension
 
 ## 2. Stage Base64 safely
 
-1. Read the exact source bytes and Base64-encode them without changing line endings or inserting whitespace.
-2. Split the Base64 text into **12,000-character chunks** as the current conservative transfer baseline. This is an operational chunk size, not a claimed GitHub API limit.
-3. Create a small manifest containing the destination path, source byte size, dimensions, SHA-256, expected Git blob SHA, total Base64 character count, chunk size, chunk count, and each chunk's index, length, and SHA-256.
-4. Put the chunks in temporary conversation files. Keep chunk names zero-padded and ordered, for example `part-0001.txt`, `part-0002.txt`.
-5. Check every chunk's actual length and SHA-256 against the manifest. Re-send only a missing or mismatched chunk; do not rebuild the entire bundle unless the source itself changed.
-6. Concatenate chunks in numeric order. Confirm the reconstructed Base64 character count equals the manifest and that decoding yields the original byte size.
+When a local Node.js 22+ runtime is available, generate the manifest and chunks automatically:
 
+```sh
+node scripts/stage-webp-upload.mjs path/to/image.webp assets/stills/image.webp
+```
+
+The command writes a `manifest.json` and ordered `part-0001.txt`, `part-0002.txt`, etc. under `.upload-staging/` (ignored by Git). It does not perform a GitHub write. The bundle records the image byte size, dimensions, SHA-256, expected Git blob SHA, Base64 character count, and each chunk's index, length, and SHA-256.
+
+For manual staging, read the exact source bytes, Base64-encode them without modifying the text, and split into **12,000-character chunks** as the current conservative transfer baseline. This is an operational chunk size, not a claimed GitHub API limit.
+
+Check every chunk's actual length and SHA-256 against the manifest. Re-send only a missing or mismatched chunk. Concatenate chunks in numeric order and confirm the reconstructed Base64 character count and decoded byte size equal the manifest.
 ## 3. Create the Git blob
 
 Create a Git blob with the GitHub Git Database API using:

@@ -8,6 +8,7 @@ Thumbs.db
 node_modules/
 coverage/
 dist/
+.upload-staging/
 
 # Local secrets (never commit credentials)
 .env

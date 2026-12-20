@@ -43,8 +43,8 @@ Use this template for future entries:
 ### 2026-12-20 — Experiment 004: CHATGPT IMAGE UPLOAD PIPELINE
 - Goal: Make connector-based WebP registration repeatable and detect damaged or incorrectly sized production assets automatically.
 - Tools used: GitHub connector; Node.js built-in test runner, filesystem, and crypto modules.
-- Changes: Added the upload workflow guide, WebP container inspector, Git blob SHA-1/SHA-256 calculation, recursive production asset validation, and CI integration. Historical upload-test fixtures under `assets/chatgpt-upload-tests/` are intentionally excluded because they include malformed/truncated regression inputs; no fixture bytes were changed.
-- Tests run: Eight WebP inspector/validator tests plus the existing suite; GitHub Actions Quality checks passed on the final implementation.
+- Changes: Added the upload workflow guide, WebP container inspector, a Node.js staging CLI that generates ordered Base64 chunks and a per-chunk hash manifest, Git blob SHA-1/SHA-256 calculation, recursive production asset validation, and CI integration. Historical upload-test fixtures under `assets/chatgpt-upload-tests/` are intentionally excluded because they include malformed/truncated regression inputs; no fixture bytes were changed.
+- Tests run: Ten WebP upload/validator tests plus the existing suite; GitHub Actions Quality checks passed on the final implementation.
 - Results: The repository now documents temporary Base64 chunk transfer, per-chunk recovery, Git blob SHA matching, safe branch-head updates, and post-commit verification.
 - Limitations: The connector transfer remains an agent-operated step; CI validates only files after they reach GitHub and does not itself acquire generated images.
 - Next experiment: Upload a fresh 1–2 MB WebP through the documented procedure and verify its Blob SHA and Android Chrome rendering.

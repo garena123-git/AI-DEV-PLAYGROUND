@@ -6,7 +6,8 @@
   "description": "A reproducible benchmark environment for AI-assisted game development.",
   "scripts": {
     "test": "node --test",
-    "validate:images": "node scripts/validate-webp-assets.mjs"
+    "validate:images": "node scripts/validate-webp-assets.mjs",
+    "stage:image": "node scripts/stage-webp-upload.mjs"
   },
   "engines": {
     "node": ">=22"
